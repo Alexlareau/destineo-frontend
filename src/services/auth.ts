@@ -52,8 +52,8 @@ export async function singUp(
         throw error;
     }
     
-    console.info('[singUp] HTTP response : ${response.status}');
-
+    console.info(`[singUp] HTTP response : ${response.status}`);
+    
     const body = (await response.json()) as {
         access_token: string;
         token_type: 'bearer';
@@ -62,7 +62,8 @@ export async function singUp(
         | string
         | { loc: (string | number) []; msg : string }[];
     };
-
+    console.error('[singUp] Error detail:', body.detail);
+    
     if (!response.ok) {
         if (response.status === 422 && Array.isArray(body.detail)) {
             const errors = body.detail.map(
@@ -82,13 +83,13 @@ export async function singUp(
     
     if (!body.access_token) {
         throw new Error('Answer doees not contain session token.');
-
-        const session = body as SignupResponse;
-        await SecureStore.setItemAsync(SESSION_TOKEN_KEY, session.access_token);
-
-        console.info('[singUp] Session token saved in secure storage');
-        return session;
     }
+
+    const session = body as SignupResponse;
+    await SecureStore.setItemAsync(SESSION_TOKEN_KEY, session.access_token);
+
+    console.info('[singUp] Session token saved in secure storage');
+    return session;
 }
 
 type LoginInput = {
@@ -121,7 +122,7 @@ export async function singIn(
         throw error;
     }
 
-    console.info('[singIn] HTTP response : ${response.status}');
+    console.info(`[singIn] HTTP response : ${response.status}`);
 
     const body = (await response.json()) as {
         access_token: string;
