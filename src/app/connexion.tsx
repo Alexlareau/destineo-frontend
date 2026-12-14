@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { singUp } from '@/services/auth';
+import { singUp, singIn } from '@/services/auth';
 import { getPassworddRules } from '@/services/password-validation';
 import { useTranslation } from 'react-i18next';
 
@@ -83,8 +83,20 @@ function SignIn() {
   const { t } = useTranslation('auth');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const handleSignIn = () => {};
+  async function handleSingIn() {
+    setErrorMessage('');
+
+    try {
+      await singIn({ username, password });
+      router.replace('/');
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : 'An error occurred during sign-in.',
+      );
+    }
+  }
 
   return (
     <View style={styles.form}>
@@ -121,7 +133,7 @@ function SignIn() {
 
       <Pressable
         style={styles.button}
-        onPress={handleSignIn}
+        onPress={handleSingIn}
       >
         <Text style={styles.buttonText}>
           {t('singIn')}
