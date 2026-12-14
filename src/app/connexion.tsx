@@ -4,17 +4,21 @@ import { useRef, useState } from 'react';
 import {
   Animated,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { singUp } from '@/services/auth';
+import { getPassworddRules } from '@/services/password-validation';
+import { useTranslation } from 'react-i18next';
 
 type Option = 'signIn' | 'signUp';
 
-
 export default function ConnexionPage() {
+    const { t } = useTranslation('auth');
 
     const [trackWidth, setTrackWidth] = useState(0);
     const optionWidth = Math.max(0, (trackWidth - 8) / 2);
@@ -56,14 +60,14 @@ export default function ConnexionPage() {
               style={styles.option}
               onPress={() => choisirOption('signIn')}
             >
-              <Text style={styles.label}>Se connecter</Text>
+              <Text style={styles.label}>{t('singIn')}</Text>
             </Pressable>
 
             <Pressable
               style={styles.option}
               onPress={() => choisirOption('signUp')}
             >
-              <Text style={styles.label}>Créer un compte</Text>
+              <Text style={styles.label}>{t('signUp')}</Text>
             </Pressable>
           </View>
 
@@ -76,6 +80,7 @@ export default function ConnexionPage() {
 }
 
 function SignIn() {
+  const { t } = useTranslation('auth');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
@@ -84,14 +89,15 @@ function SignIn() {
   return (
     <View style={styles.form}>
       <Text style={styles.titleForm}>
-        Formulaire de connexion
+        {t('conenxionForm')}
       </Text>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.labelForm}>Nom d'utilisateur</Text>
+        <Text style={styles.labelForm}>{t('username')}</Text>
         <TextInput
           style={styles.input}
-          placeholder="Nom d'utilisateur"
+          placeholder={t('placeholderUsername')}
+          placeholderTextColor="#6B7280"
           value={username}
           onChangeText={setUsername}
           autoCapitalize="none"
@@ -100,10 +106,11 @@ function SignIn() {
       </View>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.labelForm}>Mot de passe</Text>
+        <Text style={styles.labelForm}>{t('password')}</Text>
         <TextInput
           style={styles.input}
-          placeholder="Mot de passe"
+          placeholder={t('placeholderPassword')}
+          placeholderTextColor="#6B7280"
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -117,7 +124,7 @@ function SignIn() {
         onPress={handleSignIn}
       >
         <Text style={styles.buttonText}>
-          Se connecter
+          {t('singIn')}
         </Text>
       </Pressable>
     </View>
@@ -125,23 +132,40 @@ function SignIn() {
 }
 
 function SignUp() {
+  const { t } = useTranslation('auth');
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const passwordRules = getPassworddRules(password);
+  const passwordValid = passwordRules.every(rule => rule.valid);
 
-  const handleSignIn = () => {};
+
+  async function handleSingUp() {
+    setErrorMessage('');
+
+    try {
+      await singUp({ username, email, password });
+      router.replace('/');
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : 'An error occurred during sign-up.',
+      );
+    }
+  }
 
   return (
     <View style={styles.form}>
       <Text style={styles.titleForm}>
-        Formulaire d'inscription
+        {t('registerForm')}
       </Text>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.labelForm}>Courriel</Text>
+        <Text style={styles.labelForm}>{t('email')}</Text>
         <TextInput
         style={styles.input}
-        placeholder="exemple@courriel.com"
+        placeholder={t('placeholderEmail')}
+        placeholderTextColor="#6B7280"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -151,10 +175,11 @@ function SignUp() {
       </View>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.labelForm}>Nom d'utilisateur</Text>
+        <Text style={styles.labelForm}>{t('username')}</Text>
         <TextInput
         style={styles.input}
-        placeholder="Nom d'utilisateur"
+        placeholder={t('placeholderUsername')}
+        placeholderTextColor="#6B7280"
         value={username}
         onChangeText={setUsername}
         autoCapitalize="none"
@@ -163,26 +188,36 @@ function SignUp() {
       </View>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.labelForm}>Mot de passe</Text>
+        <Text style={styles.labelForm}>{t('password')}</Text>
         <TextInput
         style={styles.input}
-        placeholder="Mot de passe"
+        placeholder={t('placeholderPassword')}
+        placeholderTextColor="#6B7280"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="current-password"
         />
+        {passwordRules.map(rule => (
+          <Text
+            key={rule.id}
+            style={{ color: rule.valid ? '#15803D' : '#6B7280'}}
+          >
+            {rule.valid ? '✔' : '✖'} {rule.label}
+          </Text>
+        ))}
       </View>
 
       <Pressable
         style={styles.button}
-        onPress={handleSignIn}
+        onPress={handleSingUp}
       >
         <Text style={styles.buttonText}>
-          Se connecter
+          {t('signUp')}
         </Text>
       </Pressable>
+      {errorMessage ? <Text>{errorMessage}</Text> : null}
       {/* Formulaire to connect */}
     </View>
   );

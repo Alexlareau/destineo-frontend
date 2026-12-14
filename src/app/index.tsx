@@ -1,6 +1,7 @@
 import * as Device from 'expo-device';
-import { router } from 'expo-router';
-import { Button, Platform, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
+import { Link, router } from 'expo-router';
+import { Button, Platform, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -61,6 +62,20 @@ export default function HomeScreen() {
           />
         </ThemedView>
 
+        <Link href="/profile" asChild>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ouvrir le profile"
+            style={styles.profileButton}
+          >
+            <Image
+              source={require('@/components/ui/profile-round-1342-svgrepo-com.svg')}
+              contentFit="contain"
+              style={styles.profileIcon}
+              />
+          </Pressable>
+        </Link>
+
         {Platform.OS === 'web' && <WebBadge />}
       </SafeAreaView>
     </ThemedView>
@@ -100,5 +115,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.four,
     borderRadius: Spacing.four,
+  },
+  profileButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileIcon: {
+    width: 26,
+    height: 26,
+    tintColor: '#FFFFFF',
   },
 });
