@@ -9,8 +9,8 @@ i18n.use(initReactI18next).init({
     lng: 'fr',
     fallbackLng: 'fr',
     resources: {
-        fr: { frAuth },
-        en: { enAuth },
+        fr: { auth: frAuth },
+        en: { auth: enAuth },
     },
     interpolation: {
         escapeValue: false,
